@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101013">
+  <meta name="description" content="Turn an image into an interactive 3D particle effect and embed it on your own site.">
+  <title>Dustform — 3D Particle Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23ff794f'/%3E%3Cpath d='M20 8v24M8 20h24M12 12l16 16m0-16L12 28' stroke='%23151316' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="icon-dust" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.65 5.65l12.7 12.7m0-12.7L5.65 18.35"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7m-2-7V5m0 6h6"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M9 5v14m6-14v14"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7z"/></symbol>
+    <symbol id="icon-cursor" viewBox="0 0 24 24"><path d="m5 3 14 10-7 1-3 7L5 3Z"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></symbol>
+    <symbol id="icon-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-4 4 4 4-5 5 6"/></symbol>
+  </svg>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Dustform home">
+        <span class="brand-mark"><svg><use href="#icon-dust"/></svg></span>
+        <span>dustform<span class="brand-period">.</span></span>
+      </a>
+      <button class="quiet-button header-export export-open" type="button">
+        <svg><use href="#icon-code"/></svg> Export code
+      </button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow"><span></span> 3D Particle Studio</div>
+        <h1 id="page-title">Images in. <em>Dust out.</em></h1>
+      </div>
+      <p>Turn an image into a cloud of 3D particles. Move through it, make it your own, and take the effect to your site.</p>
+    </section>
+
+    <div class="workspace">
+      <section class="preview panel" aria-labelledby="preview-title">
+        <header class="panel-header">
+          <div class="preview-title"><span class="live-dot"></span><h2 id="preview-title">Particle preview</h2></div>
+          <button class="icon-button" id="pause" type="button" aria-pressed="false" title="Pause animation" aria-label="Pause animation">
+            <svg><use href="#icon-pause"/></svg>
+          </button>
+        </header>
+        <div class="stage">
+          <canvas id="particle-canvas" aria-label="3D particle effect. Move your pointer or drag your finger to disturb the particles." role="img"></canvas>
+          <span class="corner top-left"></span><span class="corner top-right"></span>
+          <span class="corner bottom-left"></span><span class="corner bottom-right"></span>
+          <span class="stage-label" id="stage-label">SAMPLE FORM</span>
+          <span class="stage-axes" aria-hidden="true"><i></i><b>Y</b><b>X</b></span>
+        </div>
+        <footer class="preview-footer">
+          <span class="particle-counter"><span id="particle-count">6,400</span> particles</span>
+          <span class="hover-hint"><svg><use href="#icon-cursor"/></svg><span>Hover to stir the dust</span></span>
+        </footer>
+      </section>
+
+      <aside class="controls panel" aria-labelledby="controls-title">
+        <header class="panel-header">
+          <h2 id="controls-title">Studio controls</h2>
+          <button class="icon-button" id="reset" type="button" title="Reset particle settings" aria-label="Reset particle settings">
+            <svg><use href="#icon-reset"/></svg>
+          </button>
+        </header>
+
+        <div class="control-body">
+          <div class="source-section">
+            <div class="section-heading">
+              <h3>Source image</h3>
+              <button type="button" class="text-button" id="restore-sample" hidden>Use sample</button>
+            </div>
+            <input type="file" id="upload" accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/svg+xml" hidden>
+            <button class="drop-zone" id="drop-zone" type="button" aria-describedby="upload-status">
+              <span class="upload-icon"><svg><use href="#icon-upload"/></svg><img id="source-thumbnail" alt="" hidden></span>
+              <span class="drop-text"><strong id="upload-title">Drop an image here</strong><small id="upload-subtitle">or <span>browse files</span></small></span>
+            </button>
+            <p class="upload-status" id="upload-status" aria-live="polite"></p>
+          </div>
+
+          <div class="adjustments">
+            <label class="range-row" for="density">
+              <span>Density</span><output id="density-value" for="density">6,400</output>
+              <input type="range" id="density" min="2000" max="12000" step="100" value="6400">
+            </label>
+            <label class="range-row" for="size">
+              <span>Particle size</span><output id="size-value" for="size">1.4 px</output>
+              <input type="range" id="size" min="0.5" max="3" step="0.1" value="1.4">
+            </label>
+            <label class="range-row" for="flow">
+              <span>Flow strength</span><output id="flow-value" for="flow">65%</output>
+              <input type="range" id="flow" min="0" max="100" value="65">
+            </label>
+          </div>
+
+          <fieldset class="palette">
+            <legend>Particle color</legend>
+            <div class="swatches">
+              <label class="swatch" title="Ember"><input type="radio" name="palette" value="ember" aria-label="Ember" checked><span style="--swatch:#ff7950"></span></label>
+              <label class="swatch" title="Glacier"><input type="radio" name="palette" value="glacier" aria-label="Glacier"><span style="--swatch:#77d9fa"></span></label>
+              <label class="swatch" title="Orchid"><input type="radio" name="palette" value="orchid" aria-label="Orchid"><span style="--swatch:#b999ff"></span></label>
+              <label class="swatch" title="Lime"><input type="radio" name="palette" value="lime" aria-label="Lime"><span style="--swatch:#c8eb85"></span></label>
+              <label class="swatch" title="Original image colors"><input type="radio" name="palette" value="original" aria-label="Original image colors" disabled><span class="rainbow"></span></label>
+              <span class="palette-name" id="palette-name">Ember</span>
+            </div>
+          </fieldset>
+
+          <button class="primary-button export-open generate" type="button">
+            <svg><use href="#icon-code"/></svg> Generate embed code <svg class="button-arrow"><use href="#icon-arrow"/></svg>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="site-footer">
+      <span><svg><use href="#icon-image"/></svg> Images stay on your device</span>
+    </footer>
+  </main>
+
+  <dialog class="export-dialog" id="export-dialog" aria-labelledby="export-title">
+    <div class="dialog-header">
+      <div><div class="eyebrow"><span></span> HTML Embed</div><h2 id="export-title">Take the dust with you.</h2></div>
+      <form method="dialog"><button class="icon-button" type="submit" aria-label="Close export"><svg><use href="#icon-close"/></svg></button></form>
+    </div>
+    <p>Paste this snippet into an HTML block on your site. It includes the current particle design and pointer interaction.</p>
+    <label for="embed-code" class="sr-only">HTML embed code</label>
+    <textarea id="embed-code" spellcheck="false" readonly></textarea>
+    <div class="dialog-footer">
+      <button class="quiet-button" id="download" type="button"><svg><use href="#icon-download"/></svg> Download HTML</button>
+      <button class="primary-button" id="copy" type="button"><svg><use href="#icon-copy"/></svg><span>Copy code</span></button>
+    </div>
+    <div role="status" class="sr-only" id="copy-status"></div>
+  </dialog>
+</body>
+</html>
